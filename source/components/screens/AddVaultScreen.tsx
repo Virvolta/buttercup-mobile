@@ -136,13 +136,11 @@ export function AddVaultScreen({ navigation }) {
                 setSubmitting(false);
                 setAllComplete(false);
                 console.warn(err);
-                // DIAGNOSTIC TEMPORAIRE (APK de test) : chaîne cause + stacks
-                console.error(
-                    "ADVAULT-DEBUG",
-                    "cause:", err && err.cause && String(err.cause),
-                    "causeStack:", err && err.cause && err.cause.stack,
-                    "details:", JSON.stringify(err && err.details)
-                );
+                // Layerr emballe la cause dans _cause (non énumérable) : la
+                // journaliser aide au diagnostic des échecs de déverrouillage.
+                if (err && err._cause) {
+                    console.warn("cause:", err._cause.message || String(err._cause));
+                }
                 notifyError("Failed adding vault", err.message);
             });
     }, [chosenVaultPath, datasourceConfig, vaultPassword, vaultType]);

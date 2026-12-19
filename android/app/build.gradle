@@ -105,6 +105,14 @@ android {
         }
     }
 
+    packagingOptions {
+        // react-native-quick-crypto embarque sa propre libcrypto : elle entre
+        // en conflit (debug uniquement) avec celle de Flipper — on garde la 1re.
+        jniLibs {
+            pickFirsts += ["lib/**/libcrypto.so", "lib/**/libssl.so"]
+        }
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
