@@ -78,7 +78,9 @@ export async function decryptCBC(
             arrayBufferToHex(keyDerivationInfo.hmac),
             encryptedComponents.auth
         );
-        return decodeBase64(result);
+        // raw=false => décodage UTF-8 garanti `string` (sinon le type large
+        // string | Uint8Array de decodeBase64 ne satisfait pas string | ArrayBuffer)
+        return new TextDecoder().decode(base64.toByteArray(result));
     }
     throw new Error("Binary mode not supported yet");
 }

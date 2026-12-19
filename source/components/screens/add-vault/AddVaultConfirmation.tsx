@@ -86,7 +86,7 @@ export function AddVaultConfirmation(props: AddVaultConfirmationProps) {
                 <Layout style={styles.inputLayout}>
                     <Input
                         autoCapitalize="none"
-                        autoCompleteType="password"
+                        autoComplete="password"
                         disabled={disabled}
                         label="Vault Password"
                         onChangeText={setPassword}

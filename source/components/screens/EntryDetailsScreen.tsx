@@ -222,9 +222,8 @@ export function EntryDetailsScreen({ navigation, route }) {
     };
     const BackAction = () => <TopNavigationAction icon={BackIcon} onPress={navigateBack} />;
     const EntryMenu = useCallback(
-        props => (
+        () => (
             <MenuButton
-                {...props}
                 entryID={entryID}
                 groupID={groupID}
                 navigation={navigation}

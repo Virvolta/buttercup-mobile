@@ -37,7 +37,7 @@ export class LocalFileSystemInterface extends FileSystemInterface {
             identifier: res.path,
             name: res.name,
             type: res.isFile() ? "file" : "directory",
-            size: parseInt(res.size, 10),
+            size: Number(res.size),
             created: res.ctime?.toUTCString() ?? null,
             modified: res.mtime?.toUTCString() ?? null,
             parent: pathIdentifier
@@ -71,8 +71,8 @@ export class LocalFileSystemInterface extends FileSystemInterface {
         const dirPath = fileIdentifier.identifier
             ? fileIdentifier.identifier
             : parentPathIdentifier
-            ? path.join(parentPathIdentifier.identifier, fileIdentifier.name)
-            : path.join("/", fileIdentifier.name);
+              ? path.join(parentPathIdentifier.identifier, fileIdentifier.name)
+              : path.join("/", fileIdentifier.name);
         await mkdir(dirPath);
         return {
             identifier: dirPath,

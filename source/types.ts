@@ -10,9 +10,9 @@ import {
     VaultSourceID,
     VaultSourceStatus
 } from "buttercup";
-import { ReactChild, ReactChildren } from "react";
+import { ReactNode } from "react";
 
-export type ChildElements = ReactChild | ReactChildren | Array<ReactChild> | Array<ReactChildren>;
+export type ChildElements = ReactNode;
 
 export interface DatasourceConfigurationMobileLocalFile extends DatasourceConfiguration {
     filename: string;

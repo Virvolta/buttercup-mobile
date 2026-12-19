@@ -34,7 +34,11 @@ function stripBlanks(txt = "") {
         .join("\n");
 }
 
-export class ErrorBoundary extends Component {
+interface ErrorBoundaryProps {
+    children?: React.ReactNode;
+}
+
+export class ErrorBoundary extends Component<ErrorBoundaryProps> {
     static getDerivedStateFromError(error) {
         return { error };
     }

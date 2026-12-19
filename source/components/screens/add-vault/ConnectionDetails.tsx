@@ -258,7 +258,7 @@ function WebDAVConnection(props: ConnectionDetailsProps) {
             <Layout style={styles.inputLayout}>
                 <Input
                     autoCapitalize="none"
-                    autoCompleteType="off"
+                    autoComplete="off"
                     autoCorrect={false}
                     disabled={connecting}
                     label="WebDAV URL"
@@ -271,7 +271,7 @@ function WebDAVConnection(props: ConnectionDetailsProps) {
             <Layout style={styles.inputLayout}>
                 <Input
                     autoCapitalize="none"
-                    autoCompleteType="username"
+                    autoComplete="username"
                     autoCorrect={false}
                     disabled={connecting}
                     label="Username"
@@ -284,7 +284,7 @@ function WebDAVConnection(props: ConnectionDetailsProps) {
             <Layout style={styles.inputLayout}>
                 <Input
                     autoCapitalize="none"
-                    autoCompleteType="password"
+                    autoComplete="password"
                     disabled={connecting}
                     label="Password"
                     onChangeText={setPassword}

@@ -155,8 +155,12 @@ export function HomeTopBar(props: HomeTopBarProps) {
                     </Layout>
                 )}
                 alignment="center"
-                accessoryLeft={props =>
-                    leftMenu === "vaults" ? <MenuButton {...props} navigation={navigation} /> : null
+                accessoryLeft={() =>
+                    leftMenu === "vaults" ? (
+                        <MenuButton navigation={navigation} />
+                    ) : (
+                        <React.Fragment />
+                    )
                 }
             />
             <Divider />
