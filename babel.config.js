@@ -11,13 +11,24 @@ module.exports = {
                 extensions: [".tsx", ".ts", ".js", ".jsx", ".json"]
             }
         ],
-        // le bundle web de buttercup 8.x contient des méthodes privées de
-        // classe ; loose:true pour rester aligné sur le preset Metro
-        ["@babel/plugin-transform-private-methods", { loose: true }],
-        ["@babel/plugin-transform-private-property-in-object", { loose: true }],
         "react-native-reanimated/plugin" // keep last
     ],
     overrides: [
+        {
+            // Le bundle web de buttercup 8.x contient des méthodes privées de
+            // classe (loose:true pour rester aligné sur le preset Metro).
+            // Ces transforms doivent rester LIMITÉS à buttercup : appliqués à
+            // tous les fichiers, ils forcent la compilation des class-fields
+            // AVANT l'effacement des annotations Flow des sources RN core —
+            // "props: Props<ItemT>;" (FlatList.js:306) devient alors
+            // "this.props = undefined" juste après super(), ce qui casse
+            // FlatList ("Cannot read property 'getItem' of undefined").
+            test: /node_modules[\\/](buttercup|@buttercup)[\\/]/,
+            plugins: [
+                ["@babel/plugin-transform-private-methods", { loose: true }],
+                ["@babel/plugin-transform-private-property-in-object", { loose: true }]
+            ]
+        },
         {
             // sur les fichiers TS uniquement : déclare la syntaxe TypeScript
             // (avec allowDeclareFields) avant les transforms de classes, sinon
