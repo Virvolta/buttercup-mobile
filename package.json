@@ -110,6 +110,7 @@
   "jest": {
     "preset": "react-native",
     "setupFiles": [
+      "./test/jest-env.js",
       "./node_modules/react-native-gesture-handler/jestSetup.js"
     ],
     "moduleFileExtensions": [
@@ -119,6 +120,12 @@
       "jsx",
       "json",
       "node"
-    ]
+    ],
+    "transformIgnorePatterns": [
+      "node_modules/(?!(react-native|@react-native|react-native-.*|@react-native-.*|@react-navigation|@react-native-community|@react-native-async-storage|@react-native-clipboard|@ui-kitten|@eva-design|react-obstate|obstate|layerr|hot-patcher|buttercup|@buttercup|crypto-random-string|webdav|entities|node-fetch|data-uri-to-buffer|fetch-blob|formdata-polyfill|uuid|pify|is-promise|url-join|foreachasync|path-posix|fast-levenshtein|global|iocane|fuse\\.js|qrcode-generator|p-base64|base32-decode|query-string|decode-uri-component|filter-obj|split-on-first|react-native-toast-message|react-native-svg|react-native-gesture-handler|react-native-screens)/)"
+    ],
+    "moduleNameMapper": {
+      "^crypto-random-string$": "<rootDir>/node_modules/crypto-random-string/index.js"
+    }
   }
 }

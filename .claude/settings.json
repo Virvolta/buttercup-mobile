@@ -1,0 +1,39 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./node_modules/**)",
+      "Read(./dist/**)",
+      "Read(./build/**)",
+      "Read(./.next/**)",
+      "Read(./.nuxt/**)",
+      "Read(./.svelte-kit/**)",
+      "Read(./.turbo/**)",
+      "Read(./out/**)",
+      "Read(**/*.min.js)",
+      "Read(**/*.map)",
+      "Read(./__pycache__/**)",
+      "Read(./.venv/**)",
+      "Read(./venv/**)",
+      "Read(./.pytest_cache/**)",
+      "Read(./.mypy_cache/**)",
+      "Read(./.ruff_cache/**)",
+      "Read(./vendor/**)",
+      "Read(./target/**)",
+      "Read(./coverage/**)",
+      "Read(./.nyc_output/**)",
+      "Read(**/*.lock)",
+      "Read(**/package-lock.json)",
+      "Read(**/yarn.lock)",
+      "Read(**/pnpm-lock.yaml)",
+      "Read(**/poetry.lock)",
+      "Read(**/Cargo.lock)",
+      "Read(**/go.sum)",
+      "Read(./.env*)",
+      "Read(./.git/**)",
+      "Read(**/*.pem)",
+      "Read(**/id_rsa*)",
+      "Read(**/*.log)",
+      "Read(./.DS_Store)"
+    ]
+  }
+}

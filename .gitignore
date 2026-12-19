@@ -80,3 +80,4 @@ buck-out/
 
 # General
 .env
+.claude/settings.local.json

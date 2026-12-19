@@ -1,0 +1,66 @@
+# Projet — buttercup-mobile (fork à maintenir)
+
+Relance du mobile Buttercup (projet upstream **fermé**, dernier commit « Announce project closure »).
+But : zéro crash, build fonctionnel, puis **parité de fonctionnalités avec buttercup-desktop**
+(fork `buttercup-fork/buttercup-desktop`, v3.1.0, activement maintenu — la référence).
+
+## Stack
+React Native 0.72.7 / React 18.2.0 / TypeScript 4.8.4 / buttercup core 7.3.0 (npm)
+UI : `@ui-kitten/components` (Eva Design) · Navigation : react-navigation · État : obstate
+Cibles : Android (`android/`) + iOS (`ios/`, CocoaPods)
+
+## Commandes
+- Lint : `npm run lint`
+- Tests : `npm test` (jest, `__tests__/`)
+- Metro : `npm start` / `npm run start:nocache`
+- Android : `npm run android` · iOS : `npm run ios` (+ `npm run pods:install`)
+- Bundle iOS : `npm run build:ios`
+
+## Stratégie de fork (mêmes conventions que buttercup-desktop)
+- Remplacer les deps npm `@buttercup/*` et `buttercup` par les forks git au pattern
+  `git+https://github.com/buttercup-fork/<repo>.git#master`
+  (core, generator, importer, exporter, dropbox-client, googledrive-client, file-interface, fetch, channel-queue)
+- L'org `buttercup-fork` existe déjà avec 17 repos — pas encore de `buttercup-mobile` :
+  le forker dedans avant les premiers commits
+- Docs : `docs/moving-from-upstream.md` (à écrire) + CHANGELOG.md tenu à jour
+- Tickets : référence amont `B-xxx` / issue GitHub dans le message de commit
+
+## Feuille de route de parité (analyse déc. 2026)
+### Phase 0 — rendre l'app saine
+1. Moderniser la base : TS 5.x, retirer `@types/react-native` (désormais inclus dans RN 0.72+),
+   remplacer `react-native-touch-id` (abandonné) par `react-native-biometrics` ou expo-local-authentication
+2. Passer aux deps buttercup-fork (core 8.2.0) et vérifier les breaking changes 7→8
+3. `otpauth` 7.1.3 → 9.x
+
+### Phase 1 — fonctionnalités manquantes critiques (desktop → mobile)
+- **Import** de coffres externes (Bitwarden/KeePass/LastPass/1Password/CSV) — via `@buttercup/importer` — L
+- **Export CSV** — via `@buttercup/exporter` — M
+- **Changement du mot de passe maître** (+ backup local auto) — M
+- **Corbeille** : vue Trash, restaurer/vider (mobile force `isTrash: false` dans SearchScreen) — M
+- **Mise à niveau format A → B** du coffre — M
+
+### Phase 2 — parité de confort
+- Pièces jointes (UI + `supportsAttachments()` → true) — L
+- Générateur mode « passphrase » (radio Words `disabled` en dur, PasswordGeneratorScreen:202) — M
+- Préférences globales (langue, thème, timeout, verrouillage système) — L
+- Biométrie avancée : `biometricForcePasswordCount` / `biometricForcePasswordMaxInterval` — S
+- Lock/unlock par coffre individuel + réordonnancement des coffres — S
+- WebDAV HTTP (insecure) avec dialogue d'avertissement — S
+- OneDrive : absent des DEUX côtés (utiliser `buttercup-fork/onedrive-client`) — M
+
+### Non portable (ne pas viser)
+- electron-updater (distribution par stores), file-host/accès navigateur (spécifique desktop)
+
+## Conventions
+- Commits : conventional commits FR (`feat:`, `fix:`, `docs:`, `chore:`)
+- Branches : `fix/<sujet>`, `feat/<sujet>` ; une feature de parité = une branche
+- Docs et réponses en français ; identifiants de code en anglais
+- Toujours vérifier le comportement desktop correspondant avant d'implémenter
+  (source dans `/home/lilian/Documents/Dev/buttercup-desktop/source/`)
+
+## Travail avec Claude Code
+- Recherche large (plusieurs fichiers) → agent `explorer` ; point précis → Grep direct
+- Tests → agent `test-runner` ; review du diff → agent `reviewer`
+- `/ship` pour finaliser : lint + tests ciblés + review + commit
+
+@.claude/rules-efficacite.md
