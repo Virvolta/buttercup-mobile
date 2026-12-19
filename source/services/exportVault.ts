@@ -7,6 +7,8 @@ import { setBusyState } from "./busyState";
 import { notifyError, notifySuccess } from "../library/notifications";
 import { getVaultManager as getVMMgr } from "./buttercup";
 
+const UTF8_BOM = "﻿";
+
 /** Convert a filename string to a vault name (strip path separators + .bcup extension). */
 function filenameToVaultName(filename: string): string {
     let output = filename;
@@ -40,7 +42,7 @@ export async function exportVaultCSVContent(
     const filename = `${baseName}_export.csv`;
     const filePath = path.join(DocumentDirectoryPath, filename);
 
-    await writeFile(filePath, csv, "utf8");
+    await writeFile(filePath, `${UTF8_BOM}${csv}`, "utf8");
 
     return { path: filePath, csv };
 }

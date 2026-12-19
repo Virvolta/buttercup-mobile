@@ -12,12 +12,11 @@ export async function writePasswordChangeBackup(
     _sourceID: VaultSourceID,
     content: string
 ): Promise<string> {
-    const timestamp = Date.now();
-    const day = new Date(timestamp);
+    const day = new Date(Date.now());
     const pad = (n: number) => String(n).padStart(2, "0");
     // YYYY-MM-DD_HH-mm-ss (hyphens pour compatibilité Android)
     const dateStr = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}_${pad(day.getHours())}-${pad(day.getMinutes())}-${pad(day.getSeconds())}`;
-    const fileName = `${BACKUP_PREFIX}${dateStr}_${timestamp}.bcup`;
+    const fileName = `${BACKUP_PREFIX}${dateStr}.bcup`;
     const backupPath = `${DocumentDirectoryPath}/${fileName}`;
 
     try {
