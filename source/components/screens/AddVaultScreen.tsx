@@ -136,6 +136,13 @@ export function AddVaultScreen({ navigation }) {
                 setSubmitting(false);
                 setAllComplete(false);
                 console.warn(err);
+                // DIAGNOSTIC TEMPORAIRE (APK de test) : chaîne cause + stacks
+                console.error(
+                    "ADVAULT-DEBUG",
+                    "cause:", err && err.cause && String(err.cause),
+                    "causeStack:", err && err.cause && err.cause.stack,
+                    "details:", JSON.stringify(err && err.details)
+                );
                 notifyError("Failed adding vault", err.message);
             });
     }, [chosenVaultPath, datasourceConfig, vaultPassword, vaultType]);

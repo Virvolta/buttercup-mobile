@@ -14,6 +14,9 @@ if (typeof __filename === "undefined") global.__filename = "";
 process.browser = false;
 if (typeof Buffer === "undefined") global.Buffer = require("buffer").Buffer;
 
+// Hermes (RN 0.72) n'expose pas TextEncoder/TextDecoder : le bundle web de
+// buttercup en fait un usage intensif (encodage des entrées du coffre).
+require("./source/polyfill/base64Text");
 // Hermes ne fournit pas les API web atob/btoa, or le bundle web de buttercup
 // (dist/web/index.js) s'en sert pour décoder les coffres au format base64.
 // Sans polyfill, le déverrouillage Dropbox échoue avec :
@@ -26,6 +29,28 @@ if (typeof globalThis.atob !== "function") {
 if (typeof globalThis.btoa !== "function") {
     globalThis.btoa = function btoa(data) {
         return Buffer.from(String(data), "binary").toString("base64");
+    };
+}
+// Hermes ne fournit pas non plus WebCrypto : le cœur buttercup (8.x, bundle
+// web) appelle crypto.subtle (PBKDF2/digest/AES) pour déverrouiller les
+// coffres — sans lui : "Cannot read property 'subtle' of undefined".
+// react-native-quick-crypto implésume subtle en natif (JSI).
+if (typeof globalThis.crypto === "undefined" || typeof globalThis.crypto.subtle !== "object") {
+    try {
+        require("react-native-quick-crypto").install();
+    } catch (err) {
+        console.warn("quick-crypto install failed", err && err.message);
+    }
+}
+// getRandomValues : requis par le dropbox-client/génération de clefs ; le
+// module ci-dessus l'expose, mais on sécurise au cas où la version native
+// serait absente (jest/node ont déjà un crypto global complet).
+if (typeof globalThis.crypto !== "undefined" && typeof globalThis.crypto.getRandomValues !== "function") {
+    // filet de sécurité non cryptographique — ne doit jamais servir en
+    // pratique (quick-crypto l'expose), présent pour éviter un crash dur.
+    globalThis.crypto.getRandomValues = function (arr) {
+        for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+        return arr;
     };
 }
 // Certaines cibles (iOS/JSC, old chrome) exposent window.atob sans global :
