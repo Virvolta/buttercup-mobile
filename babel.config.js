@@ -23,7 +23,7 @@ module.exports = {
             // "props: Props<ItemT>;" (FlatList.js:306) devient alors
             // "this.props = undefined" juste après super(), ce qui casse
             // FlatList ("Cannot read property 'getItem' of undefined").
-            test: /node_modules[\\/](buttercup|@buttercup)[\\/]/,
+            test: /node_modules[\\/](buttercup|@buttercup|sax)[\\/]/,
             plugins: [
                 ["@babel/plugin-transform-private-methods", { loose: true }],
                 ["@babel/plugin-transform-private-property-in-object", { loose: true }]
