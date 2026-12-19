@@ -1,8 +1,7 @@
 import EventEmitter from "eventemitter3";
-import TouchID from "react-native-touch-id";
+import ReactNativeBiometrics from "react-native-biometrics";
 import { VaultSourceID } from "buttercup";
 import { getSecureStorage } from "./storage";
-import { BIOMETRICS_ERROR_NOT_ENROLLED } from "../symbols";
 
 interface KeychainCredentials {
     [sourceID: string]: string;
@@ -12,25 +11,30 @@ const TOUCH_UNLOCK_CRED_KEY = "@@touchunlock";
 
 let __ee: EventEmitter = null;
 
+const rnBiometrics = new ReactNativeBiometrics({
+    allowDeviceCredentials: false
+});
+
 export async function authenticateBiometrics(): Promise<boolean> {
-    try {
-        await TouchID.authenticate("To unlock the selected vault", {
-            passcodeFallback: false,
-            unifiedErrors: true
-        });
-        return true;
-    } catch (err) {
-        if (err.code === BIOMETRICS_ERROR_NOT_ENROLLED) {
-            return false;
-        }
-        throw err;
+    const { available } = await rnBiometrics.isSensorAvailable();
+    if (!available) {
+        // Capteur absent ou aucune donnée biométrique enregistrée :
+        // repli sur le mot de passe (même comportement que NOT_ENROLLED avant).
+        return false;
     }
+    const { success, error } = await rnBiometrics.simplePrompt({
+        promptMessage: "To unlock the selected vault"
+    });
+    if (success) {
+        return true;
+    }
+    throw new Error(error || "Biometric authentication failed");
 }
 
 export async function biometricsAvailable(): Promise<boolean> {
     try {
-        const supportCode = await TouchID.isSupported();
-        return supportCode === "FaceID" || supportCode === "TouchID" || supportCode === true;
+        const { available, biometryType } = await rnBiometrics.isSensorAvailable();
+        return Boolean(available && biometryType);
     } catch (err) {
         return false;
     }

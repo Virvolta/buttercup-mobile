@@ -46,13 +46,14 @@
     "layerr": "^2.0.1",
     "ms": "^2.1.3",
     "obstate": "^0.1.4",
-    "otpauth": "^7.1.3",
+    "otpauth": "^9.6.0",
     "pako": "^1.0.11",
     "path-browserify": "^1.0.1",
     "pretty-bytes": "^5.6.0",
     "query-string": "^7.0.1",
     "react": "18.2.0",
     "react-native": "0.72.7",
+    "react-native-biometrics": "^3.0.1",
     "react-native-config": "^1.5.1",
     "react-native-dots-pagination": "^0.3.1",
     "react-native-encrypted-storage": "^4.0.3",
@@ -67,7 +68,6 @@
     "react-native-screens": "^3.27.0",
     "react-native-svg": "^13.14.0",
     "react-native-toast-message": "^2.1.8",
-    "react-native-touch-id": "^4.4.1",
     "react-native-url-polyfill": "^1.3.0",
     "react-native-uuid": "^2.0.1",
     "react-obstate": "^0.1.3",
@@ -126,7 +126,7 @@
       "node"
     ],
     "transformIgnorePatterns": [
-      "node_modules/(?!(react-native|@react-native|react-native-.*|@react-native-.*|@react-navigation|@react-native-community|@react-native-async-storage|@react-native-clipboard|@ui-kitten|@eva-design|react-obstate|obstate|layerr|hot-patcher|buttercup|@buttercup|crypto-random-string|webdav|entities|node-fetch|data-uri-to-buffer|fetch-blob|formdata-polyfill|uuid|pify|is-promise|url-join|foreachasync|path-posix|fast-levenshtein|global|iocane|fuse\\.js|qrcode-generator|p-base64|base32-decode|uint8array-extras|query-string|decode-uri-component|filter-obj|split-on-first|react-native-toast-message|react-native-svg|react-native-gesture-handler|react-native-screens)/)"
+      "node_modules/(?!(react-native|@react-native|react-native-.*|@react-native-.*|@react-navigation|@react-native-community|@react-native-async-storage|@react-native-clipboard|@ui-kitten|@eva-design|react-obstate|obstate|layerr|hot-patcher|buttercup|@buttercup|crypto-random-string|webdav|entities|node-fetch|data-uri-to-buffer|fetch-blob|formdata-polyfill|uuid|pify|is-promise|url-join|foreachasync|path-posix|fast-levenshtein|global|iocane|fuse\\.js|qrcode-generator|p-base64|base32-decode|uint8array-extras|otpauth|@noble|query-string|decode-uri-component|filter-obj|split-on-first|react-native-toast-message|react-native-svg|react-native-gesture-handler|react-native-screens)/)"
     ],
     "moduleNameMapper": {
       "^crypto-random-string$": "<rootDir>/node_modules/crypto-random-string/index.js"

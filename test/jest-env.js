@@ -11,6 +11,20 @@ jest.mock("@react-native-async-storage/async-storage", () =>
     require("@react-native-async-storage/async-storage/jest/async-storage-mock")
 );
 jest.mock("react-native-reanimated", () => require("react-native-reanimated/mock"));
+// L'animation du Spinner ui-kitten se relance en boucle infinie et crash le
+// process jest après la fin des tests (Animated undefined au teardown).
+jest.mock("@ui-kitten/components/ui/spinner/animation", () => {
+    class SpinnerAnimation {
+        start(callback) {
+            if (callback) callback();
+        }
+        stop() {}
+        toProps() {
+            return { style: {} };
+        }
+    }
+    return { __esModule: true, SpinnerAnimation };
+});
 jest.mock("react-native-encrypted-storage", () => {
     const store = {};
     return {
@@ -43,10 +57,18 @@ jest.mock("@react-native-clipboard/clipboard", () => ({
     getString: jest.fn(async () => ""),
     setString: jest.fn()
 }));
-jest.mock("react-native-touch-id", () => ({
-    authenticate: jest.fn(async () => true),
-    isSupported: jest.fn(async () => "FaceID")
-}));
+jest.mock("react-native-biometrics", () => {
+    return {
+        __esModule: true,
+        default: jest.fn().mockImplementation(() => ({
+            isSensorAvailable: jest.fn(async () => ({
+                available: true,
+                biometryType: "FaceID"
+            })),
+            simplePrompt: jest.fn(async () => ({ success: true }))
+        }))
+    };
+});
 jest.mock("react-native-file-access", () => ({
     fs: {
         exists: jest.fn(async () => false),

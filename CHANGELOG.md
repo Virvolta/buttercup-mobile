@@ -1,5 +1,15 @@
 # Buttercup Mobile Changelog
 
+## Unreleased
+
+ * **Modernisation (phase 0)**:
+   * Dépendances `@buttercup/*` / `buttercup` basculées sur les forks `buttercup-fork` (core 8.2.0)
+   * TypeScript 5.4 + typecheck à zéro erreur
+   * Suite de tests jest réparée (presets ESM, mocks natifs)
+   * `otpauth` 7.1 → 9.6 (build `@noble/hashes`, plus compatible RN)
+   * `react-native-touch-id` (abandonné) remplacé par `react-native-biometrics` 3.0 —
+     la biométrie fonctionne désormais aussi sur Android
+
 ## v2.6.1
 _2023-12-06_
 

@@ -31,9 +31,11 @@ Cibles : Android (`android/`) + iOS (`ios/`, CocoaPods)
    + `tsc --noEmit` à 0 erreur — commit b137f3f
 2. ~~Deps buttercup-fork~~ ✅ core 8.2.0 via git+https, tests verts (la suite était
    cassée en amont : presets ESM, mocks natifs, import défaut d'App — tout réparé)
-3. `otpauth` 7.1.3 → 9.x — ⏳ reste à faire
-4. `react-native-touch-id` (abandonné) → `react-native-biometrics` — ⏳ reste à faire
-   (2 fonctions à migrer dans `source/services/biometrics.ts`)
+3. ~~`otpauth` 7.1.3 → 9.x~~ ✅ 9.6.0 (`@noble/hashes`, pur JS) + otpauth/@noble ajoutés
+   aux transform patterns jest — API `URI.parse`/`generate` inchangée, aucun code à adapter
+4. ~~`react-native-touch-id` → `react-native-biometrics`~~ ✅ 3.0.1 — `isSensorAvailable`
+   + `simplePrompt` dans `source/services/biometrics.ts` (bonus : Android supporté,
+   touch-id était iOS-only) ; mock jest adapté ; crash teardown spinner ui-kitten fixé
 5. Note : `.npmrc` avec `legacy-peer-deps=true` (l'upstream forçait en CI)
 
 ### Phase 1 — fonctionnalités manquantes critiques (desktop → mobile)
