@@ -39,11 +39,16 @@ Cibles : Android (`android/`) + iOS (`ios/`, CocoaPods)
 5. Note : `.npmrc` avec `legacy-peer-deps=true` (l'upstream forçait en CI)
 
 ### Phase 1 — fonctionnalités manquantes critiques (desktop → mobile)
-- **Import** de coffres externes (Bitwarden/KeePass/LastPass/1Password/CSV) — via `@buttercup/importer` — L
-- **Export CSV** — via `@buttercup/exporter` — M
-- **Changement du mot de passe maître** (+ backup local auto) — M
-- **Corbeille** : vue Trash, restaurer/vider (mobile force `isTrash: false` dans SearchScreen) — M
-- **Mise à niveau format A → B** du coffre — M
+- **Import** de coffres externes (Bitwarden/KeePass/LastPass/1Password/CSV) — via `@buttercup/importer` — ✅
+  Fichier picker des boutons d'import à câbler avec `prepareLocalFileInterface()` de `fileBrowser.ts`.
+- **Export CSV** — via `@buttercup/exporter` — ✅
+  `shareVaultCSV()` avec fallback notification chemin si Share.share échoue sur Android.
+- **Changement du mot de passe maître** (+ backup local auto) — ✅
+  Flow 6 étapes : vérification → validation nouveau → backup chiffré → changement → sync biométrie → autofill.
+- **Corbeille** : vue Trash, restaurer/vider (mobile force `isTrash: false` dans SearchScreen) — ✅
+  Ecran dédié + menu "View Trash" + hooks react live. Limitation : restauration place en 1er groupe top-level
+  (l'original parent group n'est pas persisté par le core buttercup).
+- **Mise à niveau format A → B** du coffre — ✅
 
 ### Phase 2 — parité de confort
 - Pièces jointes (UI + `supportsAttachments()` → true) — L
@@ -56,6 +61,17 @@ Cibles : Android (`android/`) + iOS (`ios/`, CocoaPods)
 
 ### Non portable (ne pas viser)
 - electron-updater (distribution par stores), file-host/accès navigateur (spécifique desktop)
+
+## Notes d'intégration Phase 1
+- **Import** : les boutons d'import dans `ImportExportCard` ont des TODO pour câbler le file picker.
+  Utiliser `prepareLocalFileInterface()` de `fileBrowser.ts`, puis `importVaultFile(sourceID, resolvedPath, formatIndex)`.
+- **Corbeille** : `trash.ts` utilise `storeAutofillCredentials` après chaque mutation — pattern cohérent avec `buttercup.ts`.
+  La restauration place toujours dans le 1er groupe top-level hors corbeille (limitation du core buttercup).
+- **Mot de passe maître** : le backup est écrit avec `writePasswordChangeBackup` → nom fichier hyphens
+  (`HH-mm-ss`) pour compatibilité Android. `dehydrateSource(source)` impératif après `changeMasterPassword`.
+- **Exports/imports** : ESM transform via jest `transformIgnorePatterns` (`@buttercup` inclus).
+- **Biometrics** : `updateBiometricPasswordForSource` remplace la clef SecureStorage JSON au changement de mdp;
+  fallback en cas d'erreur = `disableBiometicsForSource`.
 
 ## Conventions
 - Commits : conventional commits FR (`feat:`, `fix:`, `docs:`, `chore:`)

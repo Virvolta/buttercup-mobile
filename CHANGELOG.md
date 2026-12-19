@@ -9,6 +9,20 @@
    * `otpauth` 7.1 → 9.6 (build `@noble/hashes`, plus compatible RN)
    * `react-native-touch-id` (abandonné) remplacé par `react-native-biometrics` 3.0 —
      la biométrie fonctionne désormais aussi sur Android
+ * **Parité desktop (phase 1)**:
+   * **Corbeille** : écran Trash dédié (`TrashScreen`) avec vue des éléments/groupes corbeillés,
+     restauration, suppression permanente, vidage complet — menu "View Trash" dans VaultContentsMenu
+   * **Changement du mot de passe maître** : TwoFieldPrompt (mdp actuel + nouveau),
+     backup chiffré automatique avant modification, synchronisation credentials biométriques,
+     persistance via `dehydrateSource` pour survie au redémarrage
+   * **Mise à niveau Format A → B** : détection format courant, bouton d'upgrade en Settings,
+     conversion via `source.convert(VaultFormatID.B)` + `source.write()`
+   * **Export CSV** : `exportVaultToCSV` depuis `@buttercup/exporter`, écriture locale +
+     partage OS via `React Native Share` (fallback notification chemin)
+   * **Import coffres externes** : `@buttercup/importer` supportant 8 formats
+     (Bitwarden JSON, Buttercup CSV, CSV generic, KeePass 2.x XML, KeePassXC CSV, LastPass CSV,
+     1Password .1pif/.1pux), merge dans le vault courant — UI card intégrée en settings
+     (file picker à câbler pour finaliser l'import)
 
 ## v2.6.1
 _2023-12-06_

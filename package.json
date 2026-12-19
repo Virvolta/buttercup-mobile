@@ -16,10 +16,12 @@
   "dependencies": {
     "@buttercup/channel-queue": "git+https://github.com/buttercup-fork/channel-queue.git#master",
     "@buttercup/dropbox-client": "git+https://github.com/buttercup-fork/dropbox-client.git#master",
+    "@buttercup/exporter": "git+https://github.com/buttercup-fork/buttercup-exporter.git#master",
     "@buttercup/fetch": "git+https://github.com/buttercup-fork/fetch.git#master",
     "@buttercup/file-interface": "git+https://github.com/buttercup-fork/file-interface.git#master",
     "@buttercup/google-oauth2-client": "^2.2.0",
     "@buttercup/googledrive-client": "git+https://github.com/buttercup-fork/googledrive-client.git#master",
+    "@buttercup/importer": "git+https://github.com/buttercup-fork/buttercup-importer.git#master",
     "@eva-design/eva": "^2.2.0",
     "@georstat/react-native-image-cache": "^2.9.0",
     "@react-native-async-storage/async-storage": "^1.21.0",

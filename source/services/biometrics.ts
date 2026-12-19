@@ -90,3 +90,25 @@ async function setSourcePassword(sourceID: VaultSourceID, password: string): Pro
         [sourceID]: password
     });
 }
+
+/**
+ * Update the stored biometric credential for a source after a master password change.
+ * Returns true if biometrics was enabled for this source (credential replaced).
+ * Returns false if no biometric setup existed for this source.
+ * No prompt: the user has just proven knowledge of the old password.
+ */
+export async function updateBiometricPasswordForSource(
+    sourceID: VaultSourceID,
+    newPassword: string
+): Promise<boolean> {
+    const keychainCreds = await getBiometricCredentials();
+    if (!keychainCreds.hasOwnProperty(sourceID)) {
+        return false;
+    }
+    await setBiometricCredentials({
+        ...keychainCreds,
+        [sourceID]: newPassword
+    });
+    getBiometricEvents().emit(`biometrics-changed:${sourceID}`, { state: "updated" });
+    return true;
+}

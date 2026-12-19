@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { StyleSheet } from "react-native";
 import { Button, Icon, Layout, MenuItem, OverflowMenu } from "@ui-kitten/components";
+import { navigate } from "../../state/navigation";
 
 interface VaultsContentsMenuProps {
     onEntryCreate?: () => void;
@@ -9,7 +10,10 @@ interface VaultsContentsMenuProps {
     readOnly: boolean;
 }
 
-const BASE_ITEMS = [{ text: "Add Group", slug: "add-group", icon: "folder-outline", write: true }];
+const BASE_ITEMS = [
+    { text: "Add Group", slug: "add-group", icon: "folder-outline", write: true },
+    { text: "View Trash", slug: "view-trash", icon: "trash-2-outline" }
+];
 const MENU_ITEMS = [
     ...BASE_ITEMS,
     { text: "Add Entry", slug: "add-entry", icon: "file-outline", write: true },
@@ -38,6 +42,8 @@ function MenuButton(props: VaultsContentsMenuProps) {
             setVisible(false);
             if (item.slug === "add-group") {
                 onGroupCreate();
+            } else if (item.slug === "view-trash") {
+                navigate("Trash");
             } else if (item.slug === "add-entry") {
                 onEntryCreate();
             } else if (item.slug === "delete-group") {
@@ -66,7 +72,7 @@ function MenuButton(props: VaultsContentsMenuProps) {
                     <MenuItem
                         key={item.slug}
                         title={item.text}
-                        accessoryLeft={props => <Icon {...props} name={item.icon} />}
+                        accessoryLeft={params => <Icon {...params} name={item.icon} />}
                         disabled={item.write && readOnly}
                     />
                 ))}

@@ -14,6 +14,7 @@ import { EntryDetailsScreen } from "../screens/EntryDetailsScreen";
 import { EditEntryScreen } from "../screens/EditEntryScreen";
 import { CoverScreen } from "../screens/CoverScreen";
 import { PasswordGeneratorScreen } from "../screens/PasswordGeneratorScreen";
+import { TrashScreen } from "../screens/TrashScreen";
 import { VaultNavigator } from "./VaultNavigator";
 import { ErrorBoundary } from "../ErrorBoundary";
 import { useAllOTPItems, useSourceOTPItems } from "../../hooks/otp";
@@ -33,6 +34,7 @@ const StandardNavigator = () => (
         <Screen name="VaultContents" component={VaultContentsScreen} />
         <Screen name="EntryDetails" component={EntryDetailsScreen} />
         <Screen name="EditEntry" component={EditEntryScreen} />
+        <Screen name="Trash" component={TrashScreen} />
         {/* */}
         <Screen name="Cover" component={CoverScreen} />
     </Navigator>

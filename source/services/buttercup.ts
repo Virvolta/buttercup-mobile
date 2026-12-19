@@ -29,6 +29,7 @@ import {
     storeAutofillCredentials
 } from "./intermediateCredentials";
 import { registerAuthWatchers as registerGoogleAuthWatchers, writeNewEmptyVault } from "./google";
+import { EncryptedContent, VaultFormatID } from "buttercup";
 import { notifyError } from "../library/notifications";
 import "../library/datasource/MobileLocalFileDatasource";
 import { LocalFileSystemInterface } from "../library/datasource/LocalFileInterface";
@@ -497,4 +498,81 @@ export async function verifySourcePassword(
     const vaultMgr = getVaultManager();
     const source = vaultMgr.getSourceForID(sourceID);
     return source.testMasterPassword(password);
+}
+
+/**
+ * Encrypt the unlocked vault with the given password for a backup copy,
+ * and verify that the result opens again with that password.
+ * @returns The encrypted content string
+ */
+export async function exportSourceEncrypted(
+    sourceID: VaultSourceID,
+    password: string
+): Promise<string> {
+    const source = getVaultSource(sourceID);
+    if (!source || source.status !== VaultSourceStatus.Unlocked) {
+        throw new Error(`Source ${sourceID} not unlocked`);
+    }
+    const creds = Credentials.fromPassword(password);
+    const tds = new TextDatasource(Credentials.fromPassword(password));
+    const content: EncryptedContent = await tds.save(source.vault.format.getHistory(), creds);
+
+    // Vérification : recharger le contenu chiffré avec le même mot de passe
+    const check = new TextDatasource(Credentials.fromPassword(password));
+    check.setContent(content);
+    await check.load(creds);
+
+    return content;
+}
+
+/**
+ * Get the current format of a vault source.
+ * @returns "a" | "b" | null (null if locked or not found)
+ */
+export async function getSourceFormat(
+    sourceID: VaultSourceID
+): Promise<VaultFormatID.A | VaultFormatID.B | null> {
+    const source = getVaultSource(sourceID);
+    if (!source || source.status !== VaultSourceStatus.Unlocked) {
+        return null;
+    }
+    const fmtInstance = source.vault.format.getFormat();
+    return fmtInstance.getFormatID();
+}
+
+/**
+ * Convert vault from format A to format B.
+ * After conversion, persist changes to the datasource and refresh autofill cache.
+ */
+export async function convertVaultFormatAToB(sourceID: VaultSourceID): Promise<void> {
+    const source = getVaultSource(sourceID);
+    if (!source || source.status !== VaultSourceStatus.Unlocked) {
+        throw new Error(`Source ${sourceID} not unlocked`);
+    }
+
+    await source.convert(VaultFormatID.B);
+    await source.write();
+
+    // Rafraîchir le cache autofill après conversion
+    await storeAutofillCredentials(sourceID);
+}
+
+/**
+ * Change the master password of a vault source.
+ * After changing, re-persist credentials via dehydrate so they survive app restarts.
+ */
+export async function changeSourceMasterPassword(
+    sourceID: VaultSourceID,
+    currentPassword: string,
+    newPassword: string
+): Promise<void> {
+    const source = getVaultSource(sourceID);
+    if (!source || source.status !== VaultSourceStatus.Unlocked) {
+        throw new Error(`Source ${sourceID} not unlocked`);
+    }
+
+    await source.changeMasterPassword(currentPassword, newPassword);
+    // React Native : les sources sont sérialisées via AsyncStorage.
+    // Sans dehydrateSource() explicite, un relancement utiliserait l'ancien credential → verrouillage.
+    await getVaultManager().dehydrateSource(source);
 }

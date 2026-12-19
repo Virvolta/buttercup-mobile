@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
     PermissionsAndroid,
     Platform,
@@ -7,11 +7,22 @@ import {
     StyleSheet,
     View
 } from "react-native";
-import { Card, IndexPath, Layout, Select, SelectItem, Text, Toggle } from "@ui-kitten/components";
+import {
+    Button,
+    Card,
+    IndexPath,
+    Layout,
+    Select,
+    SelectItem,
+    Text,
+    Toggle
+} from "@ui-kitten/components";
 import { useSingleState } from "react-obstate";
 import ms from "ms";
 import { VAULT } from "../../state/vault";
 import { TextPrompt } from "../prompts/TextPrompt";
+import { TwoFieldPrompt } from "../prompts/TwoFieldPrompt";
+import { ConfirmPrompt } from "../prompts/ConfirmPrompt";
 import { useTabFocusState } from "../../hooks/vaultTab";
 import { useBiometricsAvailable, useBiometricsEnabledForSource } from "../../hooks/biometrics";
 import { useVaultConfiguration } from "../../hooks/config";
@@ -21,15 +32,27 @@ import { AutoFillBridge } from "../../services/autofillBridge";
 import {
     authenticateBiometrics,
     disableBiometicsForSource,
-    enableBiometricsForSource
+    enableBiometricsForSource,
+    updateBiometricPasswordForSource
 } from "../../services/biometrics";
-import { processEasyAccessOTPsForSource, verifySourcePassword } from "../../services/buttercup";
+import {
+    processEasyAccessOTPsForSource,
+    verifySourcePassword,
+    exportSourceEncrypted,
+    getSourceFormat,
+    convertVaultFormatAToB,
+    changeSourceMasterPassword
+} from "../../services/buttercup";
+import { VaultFormatID } from "buttercup";
+import { writePasswordChangeBackup } from "../../services/backup";
 import { updateVaultConfig, VaultConfiguration } from "../../services/config";
 import {
     removeCredentialsForVault,
-    storeAutofillCredentials
+    storeAutofillCredentials,
+    setSourcePassword
 } from "../../services/intermediateCredentials";
 import { VAULT_AUTOLOCK_OPTIONS } from "../../symbols";
+import { ImportExportCard } from "../settings/ImportExportCard";
 
 const styles = StyleSheet.create({
     longLayout: {
@@ -97,6 +120,100 @@ export function VaultSettingsScreen() {
         );
         return index === -1 ? 0 : index;
     }, [vaultConfig]);
+    // **
+    // ** Master Password
+    // **
+    const [masterPasswordChangeVisible, setMasterPasswordChangeVisible] = useState(false);
+    // Result state set after password change for potential display (currently informational only)
+    const [_masterPasswordResult, _setMasterPasswordResult] = useState<{
+        ok: boolean;
+        backupPath?: string;
+        biometrics?: string;
+    } | null>(null);
+    const handleMasterPasswordChange = useCallback(
+        async (currentPwd: string, newPwd: string) => {
+            setMasterPasswordChangeVisible(false);
+            setBusyState("Changing master password");
+            try {
+                // 1. Vérifier le mot de passe actuel
+                const passwordValid = await verifySourcePassword(currentSource, currentPwd);
+                if (!passwordValid) {
+                    setBusyState(null);
+                    notifyError("Invalid password", "The current password is incorrect.");
+                    return;
+                }
+                // 2. Le nouveau mdp doit être non vide et différent
+                if (!newPwd || newPwd.length < 4) {
+                    setBusyState(null);
+                    notifyError("Weak password", "New password must be at least 4 characters.");
+                    return;
+                }
+                if (newPwd === currentPwd) {
+                    setBusyState(null);
+                    notifyError("Same password", "New password must differ from the current one.");
+                    return;
+                }
+                // 3. Backup chiffré avec l'ancien mot de passe
+                const backupContent = await exportSourceEncrypted(currentSource, currentPwd);
+                const backupPath = await writePasswordChangeBackup(currentSource, backupContent);
+                // 4. Changer le mot de passe maître
+                await changeSourceMasterPassword(currentSource, currentPwd, newPwd);
+                // 5. Mettre à jour les credentials biométriques si activés
+                let biometricsUpdated = false;
+                try {
+                    biometricsUpdated = await updateBiometricPasswordForSource(
+                        currentSource,
+                        newPwd
+                    );
+                } catch (biometErr) {
+                    console.error("Failed updating biometric password:", biometErr);
+                    await disableBiometicsForSource(currentSource).catch(e2 => console.error(e2));
+                }
+                // 6. Stocker le nouveau mdp pour autofill + refresh cache
+                setSourcePassword(currentSource, newPwd);
+                await storeAutofillCredentials(currentSource);
+
+                setBusyState(null);
+                notifySuccess("Password changed", `Backup saved at: ${backupPath}`);
+                _setMasterPasswordResult({
+                    ok: true,
+                    backupPath,
+                    biometrics: biometricsUpdated ? "updated" : "none"
+                });
+            } catch (err) {
+                setBusyState(null);
+                console.error(err);
+                notifyError("Failed changing password", err.message);
+            }
+        },
+        [currentSource]
+    );
+    // **
+    // ** Vault Format
+    // **
+    const [vaultFormat, setVaultFormat] = useState<VaultFormatID.A | VaultFormatID.B | null>(null);
+    const [formatUpgradeConfirmVisible, setFormatUpgradeConfirmVisible] = useState(false);
+    const handleFormatUpgrade = useCallback(async () => {
+        setFormatUpgradeConfirmVisible(false);
+        setBusyState("Upgrading vault format");
+        try {
+            await convertVaultFormatAToB(currentSource);
+            setVaultFormat(VaultFormatID.B);
+            setBusyState(null);
+            notifySuccess("Format upgraded", "Vault successfully upgraded to format B");
+        } catch (err) {
+            setBusyState(null);
+            console.error(err);
+            notifyError("Format upgrade failed", err.message);
+        }
+    }, [currentSource]);
+    // Chargement du format au montage / quand currentSource change
+    useEffect(() => {
+        if (!currentSource) return;
+        getSourceFormat(currentSource)
+            .then(fmt => setVaultFormat(fmt))
+            .catch(() => {});
+    }, [currentSource]);
     // **
     // ** Biometrics
     // **
@@ -205,7 +322,7 @@ export function VaultSettingsScreen() {
     const handleAutofillActivation = useCallback(
         async (activated: boolean): Promise<void> => {
             if (activated) {
-               if (Platform.OS === "android" && Platform.Version < 29) {
+                if (Platform.OS === "android" && Platform.Version < 29) {
                     const grantedStatus = await PermissionsAndroid.requestMultiple([
                         PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
                         PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE
@@ -224,9 +341,6 @@ export function VaultSettingsScreen() {
                         return;
                     }
                 }
-                // Prompt the user to set Buttercup as AutoFill provider in system settings
-                // This is likely NOT the correct place to trigger this - it should be in response to some UI
-                // that explicitly advises what autofill is and why they should enable it etc.
                 const isAutofillProviderSet = await AutoFillBridge.getAutoFillSystemStatus();
                 if (!isAutofillProviderSet) {
                     await AutoFillBridge.openAutoFillSystemSettings();
@@ -261,6 +375,7 @@ export function VaultSettingsScreen() {
         <SafeAreaView style={{ flex: 1 }}>
             <Layout style={{ flex: 1 }} level="2">
                 <ScrollView>
+                    {/* Password Auto-fill */}
                     <Card
                         header={props => (
                             <VaultSettingHeader
@@ -288,6 +403,7 @@ export function VaultSettingsScreen() {
                             </Toggle>
                         </Layout>
                     </Card>
+                    {/* Biometric Unlock */}
                     <Card
                         header={props => (
                             <VaultSettingHeader
@@ -315,6 +431,31 @@ export function VaultSettingsScreen() {
                             </Toggle>
                         </Layout>
                     </Card>
+                    {/* Master Password */}
+                    <Card
+                        header={props => (
+                            <VaultSettingHeader
+                                {...props}
+                                title="Master Password"
+                                subtitle="Change the vault password"
+                            />
+                        )}
+                        style={styles.settingCard}
+                    >
+                        <Layout style={styles.switchLayout}>
+                            <Text style={styles.switchLayoutText}>
+                                Change the master password for this vault. A local encrypted backup
+                                is created first.
+                            </Text>
+                            <Button
+                                onPress={() => setMasterPasswordChangeVisible(true)}
+                                status="basic"
+                            >
+                                Change Password
+                            </Button>
+                        </Layout>
+                    </Card>
+                    {/* Auto Lock */}
                     <Card
                         header={props => (
                             <VaultSettingHeader
@@ -349,6 +490,7 @@ export function VaultSettingsScreen() {
                             </Select>
                         </Layout>
                     </Card>
+                    {/* Easy OTP Codes */}
                     <Card
                         header={props => (
                             <VaultSettingHeader
@@ -371,8 +513,53 @@ export function VaultSettingsScreen() {
                             </Toggle>
                         </Layout>
                     </Card>
+                    {/* Vault Format */}
+                    <Card
+                        header={props => (
+                            <VaultSettingHeader
+                                {...props}
+                                title="Vault Format"
+                                subtitle={
+                                    vaultFormat === "a"
+                                        ? "Currently: Format A"
+                                        : vaultFormat === "b"
+                                          ? "Currently: Format B"
+                                          : "Currently: Unknown"
+                                }
+                            />
+                        )}
+                        style={styles.settingCard}
+                    >
+                        <Layout style={styles.longLayout}>
+                            <Text style={styles.longLayoutText}>
+                                Format B offers improved security and features. Upgrade when
+                                convenient -- Format A vaults remain readable.
+                            </Text>
+                            {vaultFormat === "a" && (
+                                <Button
+                                    onPress={() => setFormatUpgradeConfirmVisible(true)}
+                                    status="warning"
+                                >
+                                    Upgrade to Format B
+                                </Button>
+                            )}
+                            {vaultFormat === "b" && (
+                                <Text category="c1" status="success">
+                                    Already using Format B
+                                </Text>
+                            )}
+                            {!vaultFormat && (
+                                <Text category="c1" status="info">
+                                    Loading...
+                                </Text>
+                            )}
+                        </Layout>
+                    </Card>
+                    {/* Import / Export */}
+                    <ImportExportCard sourceID={currentSource} />
                 </ScrollView>
             </Layout>
+            {/* Prompts / Modals */}
             <TextPrompt
                 cancelable
                 onCancel={() => setVerifyingBiometricsPassword(false)}
@@ -381,6 +568,25 @@ export function VaultSettingsScreen() {
                 prompt="Verify password"
                 submitText="Verify"
                 visible={verifyingBiometricsPassword}
+            />
+            <TwoFieldPrompt
+                cancelable
+                onCancel={() => setMasterPasswordChangeVisible(false)}
+                onSubmit={handleMasterPasswordChange}
+                placeholderCurrent="Current password"
+                placeholderNew="New password"
+                prompt="Change Master Password"
+                submitText="Change"
+                visible={masterPasswordChangeVisible}
+            />
+            <ConfirmPrompt
+                cancelable
+                onCancel={() => setFormatUpgradeConfirmVisible(false)}
+                onConfirm={handleFormatUpgrade}
+                prompt="This will convert the vault to Format B. Ensure you have a backup before proceeding."
+                confirmText="Upgrade"
+                title="Upgrade Vault Format"
+                visible={formatUpgradeConfirmVisible}
             />
         </SafeAreaView>
     );
