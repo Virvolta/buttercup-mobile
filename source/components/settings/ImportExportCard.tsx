@@ -3,10 +3,11 @@ import { StyleSheet, View } from "react-native";
 import { Button, Card, Layout, Text } from "@ui-kitten/components";
 import { VaultSourceID } from "buttercup";
 import { shareVaultCSV } from "../../services/exportVault";
-import { IMPORT_FORMATS } from "../../services/importVault";
+import { IMPORT_FORMATS, importVaultFile } from "../../services/importVault";
 import { useSingleState } from "react-obstate";
 import { VAULT } from "../../state/vault";
 import { getBusyState } from "../../services/busyState";
+import { FilePickerModal } from "../prompts/FilePickerModal";
 
 interface ImportExportCardProps {
     sourceID: VaultSourceID;
@@ -14,6 +15,7 @@ interface ImportExportCardProps {
 
 export function ImportExportCard({ sourceID }: ImportExportCardProps) {
     const [visibleSection, setVisibleSection] = useState<"export" | "import" | null>(null);
+    const [importFormatIndex, setImportFormatIndex] = useState<number | null>(null);
     const [currentSource] = useSingleState(VAULT, "currentSource");
     const isCurrentSource = currentSource === sourceID;
     const busy = getBusyState();
@@ -26,22 +28,21 @@ export function ImportExportCard({ sourceID }: ImportExportCardProps) {
         }
     }, [sourceID]);
 
-    /**
-     * Called when user selects an import format.
-     * Fallback actuel : notifie l'integrateur de cable le file picker.
-     * L'integrateur doit remplacer ce block par un appel a importVaultFile()
-     * apres avoir obtenu le chemin du fichier via le browser mobile existant.
-     */
-    const handleImportSelect = useCallback(
-        async (formatIndex: number) => {
-            // TODO — integrateur: câbler la selection de fichier ici.
-            // Exemple de signature une fois le chemin resolve :
-            //   import { importVaultFile } from "../../services/importVault";
-            //   await importVaultFile(sourceID, resolvedFilePath, formatIndex);
-            console.log(`Import selected: format index ${formatIndex} for source ${sourceID}`);
+    // Sélection du format → ouvre le picker de fichiers local ; le chemin
+    // choisi (identifiant = chemin absolu côté LocalFileSystemInterface) est
+    // passé à importVaultFile qui lit puis merge dans le coffre courant.
+    const handleImportSelect = useCallback((formatIndex: number) => {
+        setImportFormatIndex(formatIndex);
+    }, []);
+    const handleFilePicked = useCallback(
+        (filePath: string) => {
+            const formatIndex = importFormatIndex;
+            setImportFormatIndex(null);
+            importVaultFile(sourceID, filePath, formatIndex);
         },
-        [sourceID]
+        [sourceID, importFormatIndex]
     );
+    const closePicker = useCallback(() => setImportFormatIndex(null), []);
 
     if (!isCurrentSource) {
         return null;
@@ -97,6 +98,19 @@ export function ImportExportCard({ sourceID }: ImportExportCardProps) {
                     </Button>
                 )}
             </View>
+            <FilePickerModal
+                extension={
+                    importFormatIndex !== null ? IMPORT_FORMATS[importFormatIndex].extension : null
+                }
+                onSelect={handleFilePicked}
+                onCancel={closePicker}
+                title={
+                    importFormatIndex !== null
+                        ? `Select ${IMPORT_FORMATS[importFormatIndex].name} file`
+                        : "Select a file"
+                }
+                visible={importFormatIndex !== null}
+            />
         </Card>
     );
 }

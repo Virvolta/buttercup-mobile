@@ -21,8 +21,8 @@
      partage OS via `React Native Share` (fallback notification chemin)
    * **Import coffres externes** : `@buttercup/importer` supportant 8 formats
      (Bitwarden JSON, Buttercup CSV, CSV generic, KeePass 2.x XML, KeePassXC CSV, LastPass CSV,
-     1Password .1pif/.1pux), merge dans le vault courant — UI card intégrée en settings
-     (file picker à câbler pour finaliser l'import)
+     1Password .1pif/.1pux), merge dans le vault courant — UI card intégrée en settings,
+     selection de fichier via `FilePickerModal` (navigation local + filtre d'extension)
 
 ## v2.6.1
 _2023-12-06_

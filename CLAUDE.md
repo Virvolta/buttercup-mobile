@@ -40,7 +40,7 @@ Cibles : Android (`android/`) + iOS (`ios/`, CocoaPods)
 
 ### Phase 1 — fonctionnalités manquantes critiques (desktop → mobile)
 - **Import** de coffres externes (Bitwarden/KeePass/LastPass/1Password/CSV) — via `@buttercup/importer` — ✅
-  Fichier picker des boutons d'import à câbler avec `prepareLocalFileInterface()` de `fileBrowser.ts`.
+  Picker de fichiers câblé : `FilePickerModal` (LocalFileSystemInterface, racine = dossier Documents).
 - **Export CSV** — via `@buttercup/exporter` — ✅
   `shareVaultCSV()` avec fallback notification chemin si Share.share échoue sur Android.
 - **Changement du mot de passe maître** (+ backup local auto) — ✅
@@ -63,8 +63,9 @@ Cibles : Android (`android/`) + iOS (`ios/`, CocoaPods)
 - electron-updater (distribution par stores), file-host/accès navigateur (spécifique desktop)
 
 ## Notes d'intégration Phase 1
-- **Import** : les boutons d'import dans `ImportExportCard` ont des TODO pour câbler le file picker.
-  Utiliser `prepareLocalFileInterface()` de `fileBrowser.ts`, puis `importVaultFile(sourceID, resolvedPath, formatIndex)`.
+- **Import** : `ImportExportCard` ouvre `FilePickerModal` (source/components/prompts/) —
+  navigation dans le `LocalFileSystemInterface` (racine = DocumentDirectoryPath), filtre
+  l'extension du format choisi puis appelle `importVaultFile(sourceID, path, formatIndex)`.
 - **Corbeille** : `trash.ts` utilise `storeAutofillCredentials` après chaque mutation — pattern cohérent avec `buttercup.ts`.
   La restauration place toujours dans le 1er groupe top-level hors corbeille (limitation du core buttercup).
 - **Mot de passe maître** : le backup est écrit avec `writePasswordChangeBackup` → nom fichier hyphens
