@@ -26,11 +26,15 @@ Cibles : Android (`android/`) + iOS (`ios/`, CocoaPods)
 - Tickets : référence amont `B-xxx` / issue GitHub dans le message de commit
 
 ## Feuille de route de parité (analyse déc. 2026)
-### Phase 0 — rendre l'app saine
-1. Moderniser la base : TS 5.x, retirer `@types/react-native` (désormais inclus dans RN 0.72+),
-   remplacer `react-native-touch-id` (abandonné) par `react-native-biometrics` ou expo-local-authentication
-2. Passer aux deps buttercup-fork (core 8.2.0) et vérifier les breaking changes 7→8
-3. `otpauth` 7.1.3 → 9.x
+### Phase 0 — rendre l'app saine (branche `fix/base-modernisation`)
+1. ~~TS 5.x~~ ✅ 5.4.5 + `@types/react-native` 0.72.8 (RN 0.72 ne bundle pas ses types)
+   + `tsc --noEmit` à 0 erreur — commit b137f3f
+2. ~~Deps buttercup-fork~~ ✅ core 8.2.0 via git+https, tests verts (la suite était
+   cassée en amont : presets ESM, mocks natifs, import défaut d'App — tout réparé)
+3. `otpauth` 7.1.3 → 9.x — ⏳ reste à faire
+4. `react-native-touch-id` (abandonné) → `react-native-biometrics` — ⏳ reste à faire
+   (2 fonctions à migrer dans `source/services/biometrics.ts`)
+5. Note : `.npmrc` avec `legacy-peer-deps=true` (l'upstream forçait en CI)
 
 ### Phase 1 — fonctionnalités manquantes critiques (desktop → mobile)
 - **Import** de coffres externes (Bitwarden/KeePass/LastPass/1Password/CSV) — via `@buttercup/importer` — L
