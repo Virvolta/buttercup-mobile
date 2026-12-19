@@ -31,8 +31,17 @@ export class LocalFileSystemInterface extends FileSystemInterface {
     }
 
     async getDirectoryContents(pathIdentifier?: PathIdentifier): Promise<Array<FileItem>> {
-        const dirPath = (pathIdentifier?.identifier ?? "/") as string;
-        const results = await readDir(dirPath);
+        const dirPath = (pathIdentifier?.identifier ?? this.rootDir) as string;
+        let results;
+        try {
+            results = await readDir(dirPath);
+        } catch (err) {
+            // Sous Android, DocumentDirectoryPath (…/files/Documents) n'existe pas
+            // après une installation fraîche : readDir lève "Directory is not a
+            // readable directory". On le crée alors, puis on relit.
+            await mkdir(dirPath);
+            results = await readDir(dirPath);
+        }
         return results.map(res => ({
             identifier: res.path,
             name: res.name,
